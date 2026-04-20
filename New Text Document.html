@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bindals Life Style | Luxury Fashion Meerut</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- DYNAMIC THEME VARIABLES --- */
+        :root {
+            --bg-primary: #f7f3ed;
+            --bg-secondary: #ffffff;
+            --text-main: #0f0f0f;
+            --text-muted: #555555;
+            --gold: #c5a059;
+            --glass-bg: rgba(255, 255, 255, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --marquee-bg: rgba(15, 15, 15, 0.85);
+            --nav-shadow: rgba(0,0,0,0.05);
+            --intro-bg: #0f0f0f;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #121212;
+            --text-main: #ffffff;
+            --text-muted: #aaaaaa;
+            --gold: #d4af37;
+            --glass-bg: rgba(20, 20, 20, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --marquee-bg: rgba(255, 255, 255, 0.05);
+            --nav-shadow: rgba(0,0,0,0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; transition: background 0.4s ease, color 0.4s ease; }
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-primary); color: var(--text-main); overflow-x: hidden; }
+        body.locked { overflow: hidden; }
+
+        /* --- CINEMATIC INTRO --- */
+        #intro-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            background: var(--intro-bg); display: flex; justify-content: center;
+            align-items: center; z-index: 9999; transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        #intro-overlay.exit { transform: translateY(-100%); }
+        .intro-content { text-align: center; color: var(--gold); }
+        .intro-logo { font-family: 'Playfair Display', serif; font-size: 4rem; font-weight: 700; letter-spacing: 5px; opacity: 0; transform: translateY(20px); animation: fadeUp 1s forwards ease-out; }
+        .intro-line { width: 0; height: 1px; background: var(--gold); margin: 20px auto; animation: growLine 1.2s forwards 0.5s ease-in-out; }
+        .intro-sub { font-size: 0.8rem; letter-spacing: 10px; text-transform: uppercase; opacity: 0; animation: fadeIn 1s forwards 1.2s ease-out; }
+
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+        @keyframes growLine { to { width: 150px; } }
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 25px 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; transition: 0.5s ease;
+        }
+        nav.scrolled { 
+            background: var(--glass-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--glass-border); padding: 15px 5%; box-shadow: 0 4px 20px var(--nav-shadow);
+        }
+
+        .logo { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; background: linear-gradient(to right, #8e6d31, #d4af37); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .logo span { font-family: 'Montserrat', sans-serif; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 8px; display: block; margin-top: -8px; -webkit-text-fill-color: var(--text-main); }
+
+        .nav-links { display: flex; align-items: center; }
+        .nav-links a { text-decoration: none; color: inherit; margin-left: 30px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; font-weight: 600; }
+        
+        .theme-toggle { background: var(--gold); border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; margin-left: 25px; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: white; }
+
+        /* --- COMPONENTS --- */
+        .img-container { position: relative; background-color: var(--bg-secondary); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .img-placeholder { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-primary); z-index: 1; }
+        .loader-circle { width: 35px; height: 35px; border: 3px solid rgba(197, 160, 89, 0.1); border-top: 3px solid var(--gold); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 15px; }
+        .placeholder-text { font-family: 'Playfair Display', serif; font-size: 1.2rem; letter-spacing: 4px; color: var(--gold); text-transform: uppercase; font-weight: 700; }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+        img { opacity: 0; transition: opacity 1s ease, transform 2s ease-out; width: 100%; height: 100%; object-fit: cover; }
+        img.loaded { opacity: 1; }
+
+        /* --- SECTIONS --- */
+        .hero { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #ffffff; text-align: center; }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(3rem, 10vw, 6rem); font-style: italic; z-index: 2; text-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+
+        .marquee { position: relative; z-index: 10; background: var(--marquee-bg); backdrop-filter: blur(10px); padding: 25px 0; border-top: 1px solid var(--glass-border); overflow: hidden; display: flex; }
+        .marquee-inner { display: flex; animation: scroll 30s linear infinite; }
+        .marquee-inner span { font-size: 1.1rem; color: #ffffff; text-transform: uppercase; letter-spacing: 6px; padding: 0 60px; display: flex; align-items: center; white-space: nowrap; }
+        @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        .legacy { padding: 120px 10%; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+        .legacy-content h2 { font-family: 'Playfair Display', serif; font-size: 3.5rem; margin-bottom: 30px; }
+        .legacy-content p { color: var(--text-muted); line-height: 1.8; }
+
+        .shop-section { padding: 100px 10%; }
+        .cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+        .cat-item { height: 600px; border-radius: 10px; overflow: hidden; position: relative; cursor: pointer; }
+        .cat-item:hover img { transform: scale(1.1); }
+        .cat-glass-label { position: absolute; bottom: 30px; left: 20px; right: 20px; background: var(--glass-bg); backdrop-filter: blur(12px); padding: 30px; border: 1px solid var(--glass-border); border-radius: 5px; color: #ffffff; text-align: center; }
+
+        .store-info { padding: 100px 10%; background: var(--bg-secondary); }
+        .store-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; margin-top: 40px; }
+        .store-card { padding: 30px; border-left: 2px solid var(--gold); background: var(--bg-primary); }
+        .store-card h4 { color: var(--gold); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 10px; }
+
+        footer { background: #000; padding: 60px 10%; color: #f7f3ed; text-align: center; border-top: 1px solid var(--gold); }
+
+        @media (max-width: 768px) { .legacy, .cats { grid-template-columns: 1fr; } .nav-links a { display: none; } .hero h1 { font-size: 3.5rem; } }
+    </style>
+</head>
+<body data-theme="light">
+
+    <div id="intro-overlay">
+        <div class="intro-content">
+            <div class="intro-logo">Bindals</div>
+            <div class="intro-line"></div>
+            <div class="intro-sub">EST. 1981</div>
+        </div>
+    </div>
+
+    <nav id="navbar">
+        <div class="logo">Bindals<span>LIFE STYLE</span></div>
+        <div class="nav-links">
+            <a href="#shop">Shop</a>
+            <a href="#legacy">Our Legacy</a>
+            <a href="#store">Location</a>
+            <button class="theme-toggle" id="themeBtn">🌓</button>
+        </div>
+    </nav>
+
+    <section class="hero img-container">
+        <div class="img-placeholder"><div class="loader-circle"></div><div class="placeholder-text">Bindals</div></div>
+        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=80" onload="imageLoaded(this)" onerror="imageError(this)" style="position:absolute; top:0; left:0; z-index:0;">
+        <h1>Art of Style</h1>
+    </section>
+
+    <div class="marquee">
+        <div class="marquee-inner">
+            <span>Best Clothing and Discount ✦ </span>
+            <span>Premium Festive Sale ✦ </span>
+            <span>Best Clothing and Discount ✦ </span>
+            <span>Premium Festive Sale ✦ </span>
+            <span>Best Clothing and Discount ✦ </span>
+            <span>Premium Festive Sale ✦ </span>
+        </div>
+    </div>
+
+    <section class="legacy" id="legacy">
+        <div class="legacy-img img-container" style="height: 600px; border-radius: 5px;">
+            <div class="img-placeholder"><div class="loader-circle"></div><div class="placeholder-text">Bindals</div></div>
+            <img src="https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=1000&q=80" onload="imageLoaded(this)" onerror="imageError(this)">
+        </div>
+        <div class="legacy-content">
+            <p style="color: var(--gold); letter-spacing: 3px; font-weight: 600;">HERITAGE</p>
+            <h2>The House of Bindals</h2>
+            <p>For over 40 years, Bindals has been the definitive fashion destination in Meerut. Located at the heart of Abu Lane, we curate luxury experiences that blend timeless tradition with modern sophistication.</p>
+        </div>
+    </section>
+
+    <section class="shop-section" id="shop">
+        <div style="text-align: center; margin-bottom: 50px;">
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 3rem;">Seasonal Shop</h2>
+        </div>
+        <div class="cats">
+            <div class="cat-item img-container">
+                <div class="img-placeholder"><div class="loader-circle"></div><div class="placeholder-text">Bindals</div></div>
+                <img src="https://images.unsplash.com/photo-1490114538077-0a7f8cb49891?auto=format&fit=crop&w=800&q=80" onload="imageLoaded(this)" onerror="imageError(this)">
+                <div class="cat-glass-label"><h3>Gents</h3><p>Couture</p></div>
+            </div>
+            <div class="cat-item img-container">
+                <div class="img-placeholder"><div class="loader-circle"></div><div class="placeholder-text">Bindals</div></div>
+                <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80" onload="imageLoaded(this)" onerror="imageError(this)">
+                <div class="cat-glass-label"><h3>Ladies</h3><p>Ethnic</p></div>
+            </div>
+            <div class="cat-item img-container">
+                <div class="img-placeholder"><div class="loader-circle"></div><div class="placeholder-text">Bindals</div></div>
+                <img src="https://images.unsplash.com/photo-1519457439162-d446b21d4b99?auto=format&fit=crop&w=800&q=80" onload="imageLoaded(this)" onerror="imageError(this)">
+                <div class="cat-glass-label"><h3>Juniors</h3><p>Trends</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="store-info" id="store">
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 3rem; text-align: center;">Our Location</h2>
+        <div class="store-grid">
+            <div class="store-card">
+                <h4>Flagship Store</h4>
+                <p>184, Abu Lane Chowk, Begum Bridge Road, Meerut, UP</p>
+            </div>
+            <div class="store-card">
+                <h4>Hours</h4>
+                <p>Mon - Sat: 10:30 AM - 9:00 PM<br>Sun: 10:30 AM - 8:00 PM</p>
+            </div>
+            <div class="store-card">
+                <h4>Connect</h4>
+                <p>+91 9643975454<br>info@bindalslifestyle.com</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="logo" style="margin-bottom: 20px;">Bindals<span>LIFE STYLE</span></div>
+        <p>© 2026 Bindals Life Style Meerut. Crafting Excellence Since 1981.</p>
+    </footer>
+
+    <script>
+        // --- INTRO LOGIC ---
+        document.addEventListener('DOMContentLoaded', () => {
+            document.body.classList.add('locked');
+            setTimeout(() => {
+                const overlay = document.getElementById('intro-overlay');
+                overlay.classList.add('exit');
+                setTimeout(() => {
+                    document.body.classList.remove('locked');
+                    overlay.style.display = 'none';
+                }, 1200);
+            }, 2500);
+        });
+
+        // --- THEME TOGGLE ---
+        const themeBtn = document.getElementById('themeBtn');
+        const body = document.body;
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        body.setAttribute('data-theme', savedTheme);
+
+        themeBtn.addEventListener('click', () => {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+
+        // --- IMAGE LOADERS ---
+        function imageLoaded(img) {
+            img.classList.add('loaded');
+            const placeholder = img.parentElement.querySelector('.img-placeholder');
+            if (placeholder) placeholder.style.display = 'none';
+        }
+
+        function imageError(img) {
+            const placeholder = img.parentElement.querySelector('.img-placeholder');
+            if (placeholder) {
+                placeholder.style.display = 'flex';
+                const loader = placeholder.querySelector('.loader-circle');
+                if (loader) loader.style.display = 'none';
+            }
+        }
+
+        // --- NAV SCROLL ---
+        window.addEventListener('scroll', function() {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 80) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+    </script>
+</body>
+</html>
